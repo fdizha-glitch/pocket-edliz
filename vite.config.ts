@@ -7,28 +7,28 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.svg'],
+      includeAssets: ['favicon-32x32.png', 'apple-touch-icon.png', 'app-icon-1024.png'],
       manifest: {
         name: 'Pocket EDLIZ',
         short_name: 'Pocket EDLIZ',
         description:
           'Quick mobile reference for Zimbabwe EDLIZ essential medicines designed for nurses and student nurses.',
         theme_color: '#0F766E',
-        background_color: '#F8FAFC',
+        background_color: '#FAF8F4',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '/',
         icons: [
           {
-            src: 'pwa-192x192.svg',
+            src: 'pwa-192x192.png',
             sizes: '192x192',
-            type: 'image/svg+xml',
+            type: 'image/png',
             purpose: 'any maskable',
           },
           {
-            src: 'pwa-512x512.svg',
+            src: 'pwa-512x512.png',
             sizes: '512x512',
-            type: 'image/svg+xml',
+            type: 'image/png',
             purpose: 'any maskable',
           },
         ],
