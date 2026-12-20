@@ -46,7 +46,7 @@ export function HomePage({ isFavorite, onToggleFavorite }: HomePageProps) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search drug, class, or use (e.g. asthma, haloperidol)..."
+            placeholder="Search drug, class, or condition..."
             aria-label="Search medications"
             className="h-12 w-full rounded-2xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 shadow-sm outline-none transition-colors placeholder:text-slate-400 focus:border-clinical-600 focus:ring-2 focus:ring-clinical-600/15 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-clinical-500"
           />

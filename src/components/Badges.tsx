@@ -23,7 +23,7 @@ export function LevelBadge({ level }: { level: LevelOfCare }) {
   return (
     <span
       title={`EDLIZ Level of Care ${level}`}
-      className="inline-flex items-center rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold tracking-wide text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
     >
       Level {level}
     </span>
