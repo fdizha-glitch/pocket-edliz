@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#FAF8F4">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<title>Pocket EDLIZ • Choose your platform</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#FAF8F4;color:#142B47;font:500 17px/1.55 "Avenir Next",Avenir,system-ui,-apple-system,sans-serif;padding:30px 5vw}
+main{width:min(100%,780px);margin:64px auto}
+a{color:inherit}
+nav{max-width:1050px;margin:auto}
+nav a{text-decoration:none;font-size:15px}
+nav a:hover{text-decoration:underline}
+.hero{display:flex;align-items:center;gap:20px;margin-bottom:20px}
+.hero img{width:76px;height:76px;border-radius:20px;box-shadow:0 6px 20px rgba(20,43,71,.1)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(42px,7vw,68px);letter-spacing:-.05em;line-height:1.06}
+header p{max-width:620px;font-size:20px;color:#334863}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:40px 0 24px}
+article{padding:24px;background:#fff;border:1px solid rgba(20,43,71,.08);border-radius:14px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+h2{font-weight:700;font-size:27px;letter-spacing:-.035em}
+article p{font-size:16px;color:#334863;flex:1}
+a.action{display:block;text-align:center;text-decoration:none;background:#142B47;color:#fff;padding:12px 16px;border:1px solid #142B47;border-radius:8px;font-weight:650;width:100%;margin-top:4px;transition:background .15s}
+a.action:hover{background:#1F3E64}
+a.action.secondary{background:#fff;color:#142B47}
+a.action.secondary:hover{background:#FCECE8;border-color:#E06D53}
+a:focus-visible{outline:3px solid #E06D53;outline-offset:3px}
+small{color:#5A6C82;font-size:13px}
+details{background:#fff;border:1px solid rgba(20,43,71,.08);border-radius:14px;padding:18px 22px;font-size:16px}
+summary{cursor:pointer;font-weight:650;display:flex;align-items:center;gap:10px}
+summary img{border-radius:22%;width:36px;height:36px}
+details p{margin-top:12px;color:#334863}
+footer{margin-top:28px;font-size:14px;color:#5A6C82}
+@media(max-width:600px){
+  main{margin:36px auto}
+  .hero{flex-direction:column;align-items:flex-start;gap:14px}
+  section{grid-template-columns:1fr;margin-top:28px}
+  article{padding:20px}
+}
+@media(min-width:601px){
+  section{column-gap:20px;row-gap:14px}
+  article{display:grid;grid-row:span 4;grid-template-rows:subgrid;align-items:start;gap:14px}
+  article .action{align-self:stretch;display:flex;align-items:center;justify-content:center}
+}
+</style>
+</head>
+<body>
+<nav><a href="https://fungai-dizha-apps.vercel.app/">← All apps &amp; projects</a></nav>
+<main>
+<header>
+<div class="hero">
+<img src="/app-icon-1024.png" alt="Pocket EDLIZ icon">
+<h1>Pocket EDLIZ</h1>
+</div>
+<p>Offline-first mobile essential medicines guide for nurses and student nurses based on Zimbabwe EDLIZ 2020 (8th Edition).</p>
+</header>
+<section aria-label="Choose your platform">
+<article>
+<h2>Web app</h2>
+<p>Use Pocket EDLIZ directly on your phone, tablet or computer. Works offline once opened in your browser.</p>
+<a class="action" href="/">Open web app ↗</a>
+<small>No installation required.</small>
+</article>
+<article>
+<h2>Android APK</h2>
+<p>Install Pocket EDLIZ natively on your Android phone with full offline access and no browser bar.</p>
+<a class="action secondary" href="/Pocket-EDLIZ-v1.0.0.apk" download>Download APK ↓</a>
+<small>v1.0.0 · 6.2 MB · Android 8.0 or later</small>
+</article>
+</section>
+<details>
+<summary><img src="/apple-touch-icon.png" alt="">How to install</summary>
+<p><strong>Android (APK)</strong> · Tap <em>Download APK</em>, open the downloaded file, and allow "Install unknown apps" if prompted.</p>
+<p><strong>iPhone (Safari)</strong> · Tap <a href="/">Open web app</a>, then tap Share → Add to Home Screen → Add.</p>
+<p><strong>Android (Browser)</strong> · Tap <a href="/">Open web app</a> in Chrome, then tap ⋮ → Add to Home screen → Install.</p>
+</details>
+<footer>All 58 essential medicines are stored on your device for offline reference. The Android APK is locally signed for direct installation.</footer>
+</main>
+</body>
+</html>
