@@ -1,10 +1,20 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { AlertTriangle, Search, ShieldAlert, X } from 'lucide-react';
-import { EMERGENCY_MEDICATIONS, MEDICATIONS, filterMedications } from '../data/medications';
+import { Search, ShieldAlert, X, HeartPulse, ArrowRight, LayoutGrid, List, Pill, Bandage,
+  Syringe, Wind, Baby, Brain, Droplets, Bug, Activity, GlassWater, ChevronDown } from 'lucide-react';
+import { EMERGENCY_MEDICATIONS, filterMedications } from '../data/medications';
 import { CATEGORIES } from '../data/categories';
 import { CategoryId } from '../types/medication';
 import { MedicationCard } from '../components/MedicationCard';
+
+const categoryIcons = {
+  emergency: HeartPulse, analgesics: Bandage, antibiotics: Pill, antimalarials: Bug,
+  respiratory: Wind, gi: GlassWater, cardiovascular: Activity, diabetes: Syringe,
+  obgyn: Baby, 'iv-fluids': Droplets, antipsychotics: Brain, all: LayoutGrid,
+};
+const filters = [{ id: 'all' as const, shortLabel: 'All' }, ...CATEGORIES].map(cat => ({
+  ...cat, Icon: categoryIcons[cat.id], count: filterMedications('', cat.id).length,
+}));
 
 // Keep searches out of URLs and persistent storage. A fresh Home link starts clean.
 type ListView = { query: string; category: CategoryId | 'all'; top: number; left: number };
@@ -24,6 +34,10 @@ function MedicineList({ viewKey, isFavorite, onToggleFavorite }: HomePageProps &
   const [saved] = useState(() => views.get(viewKey));
   const [query, setQuery] = useState(saved?.query ?? '');
   const [selectedCategory, setSelectedCategory] = useState<CategoryId | 'all'>(saved?.category ?? 'all');
+  const [expanded, setExpanded] = useState(false);
+  const [compact, setCompact] = useState(() => {
+    try { return localStorage.getItem('edliz-view') === 'compact'; } catch { return false; }
+  });
   const chips = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -41,6 +55,7 @@ function MedicineList({ viewKey, isFavorite, onToggleFavorite }: HomePageProps &
   }, [viewKey, query, selectedCategory]);
 
   function changeFilters(text: string, category: CategoryId | 'all') {
+    setExpanded(false);
     setQuery(text);
     setSelectedCategory(category);
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -52,18 +67,17 @@ function MedicineList({ viewKey, isFavorite, onToggleFavorite }: HomePageProps &
   }, [query, selectedCategory]);
 
   return (
-    <div className="space-y-4">
-      {/* Sticky search bar */}
-      <div className="sticky top-14 z-20 -mx-4 bg-slate-50/95 px-4 pb-2 pt-2 backdrop-blur dark:bg-slate-950/95">
+    <div className="catalogue">
+      <div className="lookup">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
           <input
             type="search"
             value={query}
             onChange={(e) => changeFilters(e.target.value, selectedCategory)}
-            placeholder="Search drug, class, or condition..."
+            placeholder="Search by name, class or use"
             aria-label="Search medications"
-            className="h-12 w-full rounded-2xl border border-slate-200 bg-white pl-10 pr-10 text-base sm:text-sm text-slate-900 shadow-sm outline-none transition-colors placeholder:text-slate-400 focus:border-clinical-600 focus:ring-2 focus:ring-clinical-600/15 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-clinical-500"
+            className="h-12 w-full rounded-2xl border border-slate-200 bg-white pl-10 pr-10 text-base text-slate-900 shadow-sm outline-none transition-colors placeholder:text-slate-500 focus:border-clinical-600 focus:ring-2 focus:ring-clinical-600/15 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-clinical-500"
           />
           {query && (
             <button
@@ -77,116 +91,100 @@ function MedicineList({ viewKey, isFavorite, onToggleFavorite }: HomePageProps &
           )}
         </div>
 
-        {/* Category chips */}
-        <div ref={chips} className="no-scrollbar mt-2.5 flex gap-2 overflow-x-auto pb-1">
-          <button
-            type="button"
-            aria-pressed={selectedCategory === 'all'}
-            onClick={() => changeFilters(query, 'all')}
-            className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              selectedCategory === 'all'
-                ? 'border-clinical-700 bg-clinical-700 text-white dark:border-clinical-500 dark:bg-clinical-600'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
-            }`}
-          >
-            All ({MEDICATIONS.length})
-          </button>
-          {CATEGORIES.map((cat) => {
-            const active = selectedCategory === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => changeFilters(query, cat.id)}
-                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                  active
-                    ? 'border-clinical-700 bg-clinical-700 text-white dark:border-clinical-500 dark:bg-clinical-600'
-                    : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
-                }`}
-              >
-                {cat.shortLabel}
-              </button>
-            );
-          })}
-        </div>
+        <Link to="/emergency" className="urgent-link">
+          <span className="urgent-icon"><HeartPulse size={23} /></span>
+          <div>
+            <strong>Emergency quick list</strong>
+            <span>{EMERGENCY_MEDICATIONS.length} medicines</span>
+          </div>
+          <svg className="pulse" aria-hidden="true" viewBox="0 0 112 44" fill="none">
+            <path d="M0 24H26L32 18L38 24H45L51 39L59 4L66 29L71 24H80L85 20L90 24H112"
+              stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+          </svg>
+          <ArrowRight size={18} />
+        </Link>
       </div>
 
-      {/* Emergency quick banner when viewing all without search */}
-      {!query && selectedCategory === 'all' && (
-        <Link
-          to="/emergency"
-          className="flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50/90 p-3.5 transition-colors hover:bg-rose-100/80 dark:border-rose-900/70 dark:bg-rose-950/40 dark:hover:bg-rose-950/60"
-        >
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white">
-              <AlertTriangle className="h-5 w-5" />
-            </span>
-            <div>
-              <div className="text-sm font-semibold text-rose-900 dark:text-rose-200">
-                Emergency / E.D. Quick List
-              </div>
-              <div className="text-xs text-rose-700 dark:text-rose-300/90">
-                {EMERGENCY_MEDICATIONS.length} urgent &amp; resuscitation medicines at a glance
-              </div>
+      <div className="directory">
+        <aside aria-label="Medicine categories" className="filters">
+          <h2>Categories</h2>
+          <div ref={chips} id="category-list" className={expanded ? 'chips expanded' : 'chips'}>
+            {filters.map(({id, shortLabel, Icon, count}) => (
+              <button key={id} type="button" aria-pressed={selectedCategory === id}
+                onClick={e => {
+                  const button = e.currentTarget;
+                  changeFilters(query, id);
+                  if (expanded) requestAnimationFrame(() => {
+                    const row = chips.current;
+                    if (row) row.scrollLeft = button.offsetLeft - row.offsetLeft - 8;
+                  });
+                }}>
+                <Icon size={17} aria-hidden="true" />
+                {shortLabel}<span className="filter-count">{count}</span>
+              </button>
+            ))}
+          </div>
+          <button type="button" className="show-categories" aria-controls="category-list"
+            aria-expanded={expanded} aria-label={expanded ? 'Collapse categories' : 'Show all categories'}
+            onClick={() => setExpanded(!expanded)}>
+            <ChevronDown size={18} />
+          </button>
+        </aside>
+
+        <div className="min-w-0 space-y-4">
+          <div className="results-bar">
+            <h1 aria-live="polite">
+              {selectedCategory === 'all' ? (query ? 'Search results' : 'Essential medicines')
+                : CATEGORIES.find(c => c.id === selectedCategory)?.shortLabel}
+              <span>{filtered.length}</span>
+            </h1>
+            {(query || selectedCategory !== 'all') && (
+              <button type="button" onClick={() => changeFilters('', 'all')} className="reset">Reset</button>
+            )}
+            <div className="view-switch" role="group" aria-label="Display">
+              {[false, true].map(isList => (
+                <button key={String(isList)} type="button" aria-label={isList ? 'Compact list' : 'Detailed cards'}
+                  aria-pressed={isList === compact} onClick={() => {
+                    setCompact(isList);
+                    try { localStorage.setItem('edliz-view', isList ? 'compact' : 'cards'); } catch { /* session only */ }
+                  }}>
+                  {isList ? <List size={18} /> : <LayoutGrid size={17} />}
+                </button>
+              ))}
             </div>
           </div>
-          <span className="shrink-0 text-xs font-semibold text-rose-700 dark:text-rose-300">
-            Open →
-          </span>
-        </Link>
-      )}
+          {/* Medication list */}
+          {filtered.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center dark:border-slate-800 dark:bg-slate-900">
+              <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
+                No matching medications found
+              </p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Try searching by generic name, drug class, or symptom (e.g., &ldquo;pain&rdquo;, &ldquo;malaria&rdquo;, &ldquo;psychosis&rdquo;).
+              </p>
+            </div>
+          ) : (
+            <div className={compact ? 'medicine-grid compact' : 'medicine-grid'}>
+              {filtered.map((med) => (
+                <MedicationCard
+                  key={med.slug}
+                  medication={med}
+                  isFavorite={isFavorite(med.slug)}
+                  onToggleFavorite={onToggleFavorite}
+                />
+              ))}
+            </div>
+          )}
 
-      {/* Results header */}
-      <div className="flex items-center justify-between px-0.5">
-        <h1 aria-live="polite" className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          {selectedCategory === 'all'
-            ? query
-              ? `Search results (${filtered.length})`
-              : `Essential Medicines (${filtered.length})`
-            : `${CATEGORIES.find((c) => c.id === selectedCategory)?.label} (${filtered.length})`}
-        </h1>
-        {(query || selectedCategory !== 'all') && (
-          <button
-            type="button"
-            onClick={() => changeFilters('', 'all')}
-            className="text-xs font-medium text-clinical-700 hover:underline dark:text-clinical-400"
-          >
-            Reset
-          </button>
-        )}
-      </div>
-
-      {/* Medication list */}
-      {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
-            No matching medications found
-          </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Try searching by generic name, drug class, or symptom (e.g., &ldquo;pain&rdquo;, &ldquo;malaria&rdquo;, &ldquo;psychosis&rdquo;).
-          </p>
+          {/* Clinical safety notice */}
+          <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+            <p>
+              <strong className="font-semibold text-slate-800 dark:text-slate-200">Quick reference only.</strong>{' '}
+              Always verify doses, contraindications, and protocols against the prescriber, local guidelines, and the latest EDLIZ edition.
+            </p>
+          </div>
         </div>
-      ) : (
-        <div className="grid gap-3">
-          {filtered.map((med) => (
-            <MedicationCard
-              key={med.slug}
-              medication={med}
-              isFavorite={isFavorite(med.slug)}
-              onToggleFavorite={onToggleFavorite}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Clinical safety notice */}
-      <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-        <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-        <p>
-          <strong className="font-semibold text-slate-800 dark:text-slate-200">Quick reference only.</strong>{' '}
-          Always verify doses, contraindications, and protocols against the prescriber, local guidelines, and the latest EDLIZ edition.
-        </p>
       </div>
     </div>
   );
