@@ -104,6 +104,7 @@ main.shell > :not(.catalogue) { max-width:760px; margin-inline:auto; }
 .compact .drug-class { margin:2px 26px 8px 0; }
 .compact .drug-summary { display:none; }
 article section { box-shadow:var(--shadow); }
+article section > div:first-child:has(h2) { row-gap:8px; }
 article section h2 { font-size:16px; letter-spacing:-.015em; }
 article section > .flex { flex-wrap:wrap; }
 article section:first-of-type { border-top:4px solid #13988a; }
@@ -131,6 +132,7 @@ article section:first-of-type { border-top:4px solid #13988a; }
   .directory { display:block; }
   .filters { display:flex; gap:6px; border:0; border-radius:0; background:var(--paper); padding:6px 0 12px; box-shadow:none; position:sticky; top:130px; z-index:10; margin-bottom:6px; max-height:50dvh; }
   .filters h2 { display:none; }
+  .chips:not(.expanded) { mask-image:linear-gradient(to right,black calc(100% - 12px),transparent); padding-right:12px; }
   .chips { flex-direction:row; gap:6px; overflow-x:auto; scrollbar-width:none; flex:1; }
   .chips.expanded { flex-wrap:wrap; overflow:visible; }
   .chips button,.show-categories { border-radius:11px; background:var(--surface); border:1px solid var(--edge); font-size:13px; padding:9px 12px; flex-shrink:0; gap:6px; }

@@ -30,7 +30,7 @@ export function Layout({ children, theme, onToggleTheme, favoritesCount }: Layou
     isActive ? 'nav-link active' : 'nav-link';
 
   return (
-    <div className="app flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="app flex min-h-screen flex-col">
       <header className="masthead">
         <div className="shell flex h-16 items-center justify-between gap-2">
           <Link to="/" className="flex items-center gap-2.5">

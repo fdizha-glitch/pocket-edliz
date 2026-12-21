@@ -83,7 +83,7 @@ export function DrugDetailPage({ isFavorite, onToggleFavorite }: DrugDetailPageP
         <div className="flex flex-wrap items-center gap-1.5">
           <CategoryBadge categoryId={med.category} />
           <LevelBadge level={med.levelOfCare} />
-          {med.isEmergency && <EmergencyBadge />}
+          {med.isEmergency && med.category !== 'emergency' && <EmergencyBadge />}
           {med.isHighAlert && <HighAlertBadge />}
         </div>
 
