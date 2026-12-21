@@ -1,10 +1,14 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { AlertTriangle, Search, ShieldAlert, X } from 'lucide-react';
-import { MEDICATIONS } from '../data/medications';
+import { EMERGENCY_MEDICATIONS, MEDICATIONS, filterMedications } from '../data/medications';
 import { CATEGORIES } from '../data/categories';
 import { CategoryId } from '../types/medication';
 import { MedicationCard } from '../components/MedicationCard';
+
+// Keep searches out of URLs and persistent storage. A fresh Home link starts clean.
+type ListView = { query: string; category: CategoryId | 'all'; top: number; left: number };
+const views = new Map<string, ListView>();
 
 interface HomePageProps {
   isFavorite: (slug: string) => boolean;
@@ -12,29 +16,40 @@ interface HomePageProps {
 }
 
 export function HomePage({ isFavorite, onToggleFavorite }: HomePageProps) {
-  const [query, setQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<CategoryId | 'all'>('all');
+  const { key } = useLocation();
+  return <MedicineList key={key} viewKey={key} isFavorite={isFavorite} onToggleFavorite={onToggleFavorite} />;
+}
+
+function MedicineList({ viewKey, isFavorite, onToggleFavorite }: HomePageProps & { viewKey: string }) {
+  const [saved] = useState(() => views.get(viewKey));
+  const [query, setQuery] = useState(saved?.query ?? '');
+  const [selectedCategory, setSelectedCategory] = useState<CategoryId | 'all'>(saved?.category ?? 'all');
+  const chips = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const row = chips.current!;
+    row.scrollLeft = saved?.left ?? 0;
+    window.scrollTo({ top: saved?.top ?? 0, behavior: 'instant' });
+  }, [saved]);
+
+  useLayoutEffect(() => {
+    const row = chips.current!;
+    return () => {
+      views.set(viewKey, { query, category: selectedCategory, top: window.scrollY, left: row.scrollLeft });
+      if (views.size > 20) views.delete(views.keys().next().value!);
+    };
+  }, [viewKey, query, selectedCategory]);
+
+  function changeFilters(text: string, category: CategoryId | 'all') {
+    setQuery(text);
+    setSelectedCategory(category);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (category === 'all') chips.current?.scrollTo(0, 0);
+  }
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return MEDICATIONS.filter((med) => {
-      if (selectedCategory !== 'all' && med.category !== selectedCategory) return false;
-      if (!q) return true;
-      const haystack = [
-        med.name,
-        med.drugClass,
-        ...med.aliases,
-        med.description.content,
-        ...med.uses.content,
-        med.edlizReference ?? '',
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(q);
-    });
+    return filterMedications(query, selectedCategory);
   }, [query, selectedCategory]);
-
-  const emergencyCount = useMemo(() => MEDICATIONS.filter((m) => m.isEmergency).length, []);
 
   return (
     <div className="space-y-4">
@@ -45,15 +60,15 @@ export function HomePage({ isFavorite, onToggleFavorite }: HomePageProps) {
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => changeFilters(e.target.value, selectedCategory)}
             placeholder="Search drug, class, or condition..."
             aria-label="Search medications"
-            className="h-12 w-full rounded-2xl border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-900 shadow-sm outline-none transition-colors placeholder:text-slate-400 focus:border-clinical-600 focus:ring-2 focus:ring-clinical-600/15 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-clinical-500"
+            className="h-12 w-full rounded-2xl border border-slate-200 bg-white pl-10 pr-10 text-base sm:text-sm text-slate-900 shadow-sm outline-none transition-colors placeholder:text-slate-400 focus:border-clinical-600 focus:ring-2 focus:ring-clinical-600/15 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-clinical-500"
           />
           {query && (
             <button
               type="button"
-              onClick={() => setQuery('')}
+              onClick={() => changeFilters('', selectedCategory)}
               aria-label="Clear search"
               className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
             >
@@ -63,10 +78,11 @@ export function HomePage({ isFavorite, onToggleFavorite }: HomePageProps) {
         </div>
 
         {/* Category chips */}
-        <div className="no-scrollbar mt-2.5 flex gap-2 overflow-x-auto pb-1">
+        <div ref={chips} className="no-scrollbar mt-2.5 flex gap-2 overflow-x-auto pb-1">
           <button
             type="button"
-            onClick={() => setSelectedCategory('all')}
+            aria-pressed={selectedCategory === 'all'}
+            onClick={() => changeFilters(query, 'all')}
             className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
               selectedCategory === 'all'
                 ? 'border-clinical-700 bg-clinical-700 text-white dark:border-clinical-500 dark:bg-clinical-600'
@@ -81,7 +97,8 @@ export function HomePage({ isFavorite, onToggleFavorite }: HomePageProps) {
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => setSelectedCategory(cat.id)}
+                aria-pressed={active}
+                onClick={() => changeFilters(query, cat.id)}
                 className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
                   active
                     ? 'border-clinical-700 bg-clinical-700 text-white dark:border-clinical-500 dark:bg-clinical-600'
@@ -110,7 +127,7 @@ export function HomePage({ isFavorite, onToggleFavorite }: HomePageProps) {
                 Emergency / E.D. Quick List
               </div>
               <div className="text-xs text-rose-700 dark:text-rose-300/90">
-                {emergencyCount} urgent &amp; resuscitation medicines at a glance
+                {EMERGENCY_MEDICATIONS.length} urgent &amp; resuscitation medicines at a glance
               </div>
             </div>
           </div>
@@ -122,7 +139,7 @@ export function HomePage({ isFavorite, onToggleFavorite }: HomePageProps) {
 
       {/* Results header */}
       <div className="flex items-center justify-between px-0.5">
-        <h1 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <h1 aria-live="polite" className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           {selectedCategory === 'all'
             ? query
               ? `Search results (${filtered.length})`
@@ -132,10 +149,7 @@ export function HomePage({ isFavorite, onToggleFavorite }: HomePageProps) {
         {(query || selectedCategory !== 'all') && (
           <button
             type="button"
-            onClick={() => {
-              setQuery('');
-              setSelectedCategory('all');
-            }}
+            onClick={() => changeFilters('', 'all')}
             className="text-xs font-medium text-clinical-700 hover:underline dark:text-clinical-400"
           >
             Reset

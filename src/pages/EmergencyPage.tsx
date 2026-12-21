@@ -1,5 +1,5 @@
 import { AlertTriangle } from 'lucide-react';
-import { MEDICATIONS } from '../data/medications';
+import { EMERGENCY_MEDICATIONS } from '../data/medications';
 import { MedicationCard } from '../components/MedicationCard';
 
 interface EmergencyPageProps {
@@ -8,8 +8,6 @@ interface EmergencyPageProps {
 }
 
 export function EmergencyPage({ isFavorite, onToggleFavorite }: EmergencyPageProps) {
-  const emergencyMeds = MEDICATIONS.filter((m) => m.isEmergency);
-
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 dark:border-rose-900/70 dark:bg-rose-950/40">
@@ -22,14 +20,14 @@ export function EmergencyPage({ isFavorite, onToggleFavorite }: EmergencyPagePro
               Emergency &amp; E.D. Quick List
             </h1>
             <p className="mt-0.5 text-xs leading-relaxed text-rose-800 dark:text-rose-300">
-              High-priority resuscitation, acute seizure, anaphylaxis, asthma, PPH/eclampsia, and acute agitation medicines ({emergencyMeds.length} drugs). Always double-check concentration and route before giving.
+              High-priority resuscitation, acute seizure, anaphylaxis, asthma, PPH/eclampsia, and acute agitation medicines ({EMERGENCY_MEDICATIONS.length} drugs). Always double-check concentration and route before giving.
             </p>
           </div>
         </div>
       </div>
 
       <div className="grid gap-3">
-        {emergencyMeds.map((med) => (
+        {EMERGENCY_MEDICATIONS.map((med) => (
           <MedicationCard
             key={med.slug}
             medication={med}
